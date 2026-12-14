@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Desktop: valorizar as fotos — Experimento</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --sl-color-text: #1a1a1a;
+      --sl-color-salt: #5d7079;
+      --sl-color-accent: #e85a4f;
+      --sl-color-bg: #ffffff;
+      --sl-color-line: rgba(0,0,0,0.08);
+    }
+    body { font-family: 'Inter', system-ui, sans-serif; background: #f7f7f7; height: 100vh; display: flex; flex-direction: column; color: var(--sl-color-text); }
+
+    /* toolbar (shared) */
+    .toolbar { background: #1a1a1a; padding: 12px 20px; display: flex; align-items: center; gap: 8px; flex-shrink: 0; flex-wrap: wrap; }
+    .toolbar span { color: #888; font-size: 13px; margin-right: 8px; }
+    .tab { padding: 9px 16px; border-radius: 6px; border: 1px solid #444; background: transparent; color: #ccc; font-size: 13px; cursor: pointer; transition: all 0.15s; font-family: inherit; }
+    .tab:hover { border-color: #888; color: white; }
+    .tab.active { background: white; color: #1a1a1a; border-color: white; font-weight: 500; }
+    .hint { margin-left: auto; color: #b0b0b0; font-size: 12px; }
+    .variant { display: none; flex: 1; overflow: auto; background: var(--sl-color-bg); }
+    .variant.active { display: block; }
+
+    .hypothesis { font-family: 'Caveat', cursive; font-size: 22px; color: var(--sl-color-salt); text-align: center; padding: 18px 24px 4px; }
+    .hypothesis small { display: block; font-family: 'Inter', sans-serif; font-size: 12px; color: #6b6b6b; margin-top: 2px; }
+
+    /* ── V1: Mosaico cheio (colunas, proporção original) ── */
+    .v1-wrap { padding: 16px 32px 48px; }
+    .v1-mosaic { column-count: 3; column-gap: 14px; }
+    .v1-mosaic figure { break-inside: avoid; margin-bottom: 14px; position: relative; overflow: hidden; border-radius: 4px; cursor: zoom-in; }
+    .v1-mosaic img { width: 100%; height: auto; display: block; transition: transform 0.6s cubic-bezier(0.22,1,0.36,1); }
+    .v1-mosaic figure:hover img { transform: scale(1.02); }
+    .v1-mosaic figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 14px 12px; color: #fff; font-size: 13px; background: linear-gradient(transparent, rgba(0,0,0,0.55)); opacity: 0; transition: opacity 0.25s; text-align: left; }
+    .v1-mosaic figure:hover figcaption { opacity: 1; }
+    .v1-mosaic figure:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: 3px; }
+    @media (max-width: 1100px) { .v1-mosaic { column-count: 2; } }
+
+    /* ── V2: Vitrine em tela cheia + faixa horizontal ── */
+    .v2-hero { position: relative; height: calc(100vh - 140px); min-height: 420px; background: #111; overflow: hidden; }
+    .v2-hero::after { content: ""; position: absolute; inset: auto 0 0 0; height: 45%; background: linear-gradient(transparent, rgba(0,0,0,0.5)); pointer-events: none; }
+    .v2-hero-meta { z-index: 1; }
+    .v2-controls { z-index: 1; }
+    .v2-hero img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity 0.8s ease; }
+    .v2-hero img.is-on { opacity: 1; }
+    .v2-hero-meta { position: absolute; left: 32px; bottom: 28px; color: #fff; text-align: left; text-shadow: 0 1px 6px rgba(0,0,0,0.35); }
+    .v2-hero-meta strong { display: block; font-family: 'Caveat', cursive; font-weight: 500; font-size: 30px; }
+    .v2-hero-meta span { font-size: 13px; opacity: 0.9; }
+    .v2-controls { position: absolute; right: 24px; bottom: 28px; display: flex; gap: 8px; }
+    .v2-controls button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.6); background: rgba(0,0,0,0.25); color: #fff; font-size: 18px; cursor: pointer; }
+    .v2-controls button:hover { background: rgba(255,255,255,0.2); }
+    .v2-strip { display: flex; gap: 12px; padding: 16px 32px 32px; overflow-x: auto; scroll-snap-type: x mandatory; }
+    .v2-strip button { flex: 0 0 auto; height: 150px; border: 0; padding: 0; background: none; cursor: pointer; scroll-snap-align: start; border-radius: 4px; overflow: hidden; outline-offset: 3px; }
+    .v2-strip button img { height: 100%; width: auto; display: block; opacity: 0.6; transition: opacity 0.2s, transform 0.2s; }
+    .v2-strip button:hover img, .v2-strip button.is-on img { opacity: 1; }
+    .v2-strip button.is-on { box-shadow: 0 0 0 2px var(--sl-color-accent); }
+    .v2-strip button:focus-visible { outline: 2px solid var(--sl-color-accent); }
+
+    /* ── V3: Editorial — foto fixa à esquerda, texto mínimo à direita ── */
+    .v3-layout { display: grid; grid-template-columns: 1.35fr 1fr; min-height: calc(100vh - 140px); }
+    .v3-stage { position: sticky; top: 0; height: calc(100vh - 140px); background: #f4f4f2; display: flex; align-items: center; justify-content: center; padding: 28px; }
+    .v3-stage img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; transition: opacity 0.5s ease; }
+    .v3-list { display: flex; flex-direction: column; justify-content: center; gap: 0; padding: 0 56px; }
+    .v3-item { min-height: 34vh; display: flex; flex-direction: column; justify-content: center; gap: 6px; border-left: 2px solid transparent; padding-left: 18px; cursor: pointer; transition: border-color 0.3s, opacity 0.3s; opacity: 0.45; }
+    .v3-item.is-on { border-left-color: var(--sl-color-accent); opacity: 1; }
+    .v3-item:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: 4px; }
+    .v3-item .v3-num { font-size: 12px; color: #6b6b6b; font-variant-numeric: tabular-nums; }
+    .v3-item h3 { font-family: 'Caveat', cursive; font-weight: 500; font-size: 30px; color: var(--sl-color-salt); line-height: 1.1; }
+    .v3-item p { font-size: 14px; color: var(--sl-color-salt); line-height: 1.6; max-width: 26rem; }
+    .v3-thumb { display: none; }
+    .v3-end { font-size: 13px; color: #6b6b6b; padding: 24px 0 0; }
+
+    /* lightbox (compartilhado) */
+    .lightbox { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.9); display: none; align-items: center; justify-content: center; padding: 32px; cursor: zoom-out; }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .lightbox-close { position: absolute; top: 14px; right: 18px; background: none; border: 0; color: #fff; font-size: 30px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <span>Variantes</span>
+    <button class="tab active" onclick="show('v1', this)">1 — Mosaico cheio</button>
+    <button class="tab" onclick="show('v2', this)">2 — Vitrine em tela cheia</button>
+    <button class="tab" onclick="show('v3', this)">3 — Editorial lado a lado</button>
+    <span class="hint">desktop · 3 variantes · clique nas fotos para ampliar</span>
+  </div>
+
+  <!-- V1 -->
+  <section class="variant v1 active">
+    <p class="hypothesis">Mosaico com as fotos na proporção original
+      <small>Hipótese: as fotos ganham espaço e o ritmo de um portfólio, com legenda só no hover.</small></p>
+    <div class="v1-wrap">
+      <div class="v1-mosaic">
+        <figure tabindex="0" data-full="../galeria/fotos/_DSC0130-site.jpg"><img src="../galeria/fotos/_DSC0130-site.jpg" alt="Surfista na onda ao amanhecer"><figcaption>Amanhecer na praia</figcaption></figure>
+        <figure tabindex="0" data-full="../galeria/fotos/_DSC0064.jpg"><img src="../galeria/fotos/_DSC0064.jpg" alt="Surfista descendo a parede da onda"><figcaption>Descida pela parede</figcaption></figure>
+        <figure tabindex="0" data-full="../galeria/fotos/_DSC0383.jpg"><img src="../galeria/fotos/_DSC0383.jpg" alt="Pessoa na água com prancha"><figcaption>Antes da primeira onda</figcaption></figure>
+        <figure tabindex="0" data-full="../galeria/fotos/_DSC0184.jpg"><img src="../galeria/fotos/_DSC0184.jpg" alt="Onda quebrando ao fundo"><figcaption>Quebra de fim de tarde</figcaption></figure>
+        <figure tabindex="0" data-full="../galeria/fotos/_DSC0322.jpg"><img src="../galeria/fotos/_DSC0322.jpg" alt="Surfista de costas para a câmera"><figcaption>Sessão em dupla</figcaption></figure>
+        <figure tabindex="0" data-full="../galeria/fotos/_DSC0180.jpg"><img src="../galeria/fotos/_DSC0180.jpg" alt="Vista aérea da praia"><figcaption>Visto de cima</figcaption></figure>
+        <figure tabindex="0" data-full="../galeria/fotos/_DSC0529.jpg"><img src="../galeria/fotos/_DSC0529.jpg" alt="Contraluz no mar"><figcaption>Contraluz</figcaption></figure>
+        <figure tabindex="0" data-full="../galeria/fotos/_DSC0029.jpg"><img src="../galeria/fotos/_DSC0029.jpg" alt="Surfista saindo da onda"><figcaption>Saída limpa</figcaption></figure>
+        <figure tabindex="0" data-full="../galeria/fotos/_DSC0343.jpg"><img src="../galeria/fotos/_DSC0343.jpg" alt="Retrato na areia"><figcaption>Depois da água</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- V2 -->
+  <section class="variant v2">
+    <p class="hypothesis">Uma foto por vez, em tela cheia, com faixa de miniaturas
+      <small>Hipótese: a imagem vira protagonista da primeira dobra, e a navegação fica discreta embaixo.</small></p>
+    <div class="v2-hero" id="v2-hero">
+      <img class="is-on" src="../galeria/fotos/_DSC0130-site.jpg" alt="Surfista na onda ao amanhecer">
+      <img src="../galeria/fotos/_DSC0064.jpg" alt="Surfista descendo a parede da onda">
+      <img src="../galeria/fotos/_DSC0184.jpg" alt="Onda quebrando ao fundo">
+      <img src="../galeria/fotos/_DSC0529.jpg" alt="Contraluz no mar">
+      <div class="v2-hero-meta"><strong id="v2-title">Amanhecer na praia</strong><span id="v2-count">1 de 4</span></div>
+      <div class="v2-controls">
+        <button id="v2-prev" aria-label="Foto anterior">←</button>
+        <button id="v2-next" aria-label="Próxima foto">→</button>
+      </div>
+    </div>
+    <div class="v2-strip" id="v2-strip">
+      <button class="is-on" data-i="0"><img src="../galeria/fotos/_DSC0130-site.jpg" alt="Miniatura: amanhecer"></button>
+      <button data-i="1"><img src="../galeria/fotos/_DSC0064.jpg" alt="Miniatura: parede da onda"></button>
+      <button data-i="2"><img src="../galeria/fotos/_DSC0184.jpg" alt="Miniatura: quebra"></button>
+      <button data-i="3"><img src="../galeria/fotos/_DSC0529.jpg" alt="Miniatura: contraluz"></button>
+      <button data-i="4"><img src="../galeria/fotos/_DSC0322.jpg" alt="Miniatura: sessão em dupla"></button>
+      <button data-i="5"><img src="../galeria/fotos/_DSC0180.jpg" alt="Miniatura: vista aérea"></button>
+      <button data-i="6"><img src="../galeria/fotos/_DSC0343.jpg" alt="Miniatura: retrato na areia"></button>
+    </div>
+  </section>
+
+  <!-- V3 -->
+  <section class="variant v3">
+    <p class="hypothesis">Foto fixa à esquerda, textos que trocam conforme você rola
+      <small>Hipótese: a foto nunca some enquanto o visitante lê. A legenda acompanha a imagem, sem competir com ela.</small></p>
+    <div class="v3-layout">
+      <div class="v3-stage">
+        <img id="v3-img" src="../galeria/fotos/_DSC0130-site.jpg" alt="Surfista na onda ao amanhecer">
+      </div>
+      <div class="v3-list" id="v3-list">
+        <div class="v3-item is-on" tabindex="0" data-src="../galeria/fotos/_DSC0130-site.jpg" data-alt="Surfista na onda ao amanhecer">
+          <span class="v3-num">01</span>
+          <h3>Amanhecer na praia</h3>
+          <p>As primeiras ondas do dia, com a luz ainda baixa e o mar quase parado.</p>
+        </div>
+        <div class="v3-item" tabindex="0" data-src="../galeria/fotos/_DSC0064.jpg" data-alt="Surfista descendo a parede da onda">
+          <span class="v3-num">02</span>
+          <h3>Descida pela parede</h3>
+          <p>O momento em que a onda se fecha e a prancha ainda encontra o caminho.</p>
+        </div>
+        <div class="v3-item" tabindex="0" data-src="../galeria/fotos/_DSC0184.jpg" data-alt="Onda quebrando ao fundo">
+          <span class="v3-num">03</span>
+          <h3>Quebra de fim de tarde</h3>
+          <p>Quando o sol baixa e a espuma vira cor.</p>
+        </div>
+        <div class="v3-item" tabindex="0" data-src="../galeria/fotos/_DSC0529.jpg" data-alt="Contraluz no mar">
+          <span class="v3-num">04</span>
+          <h3>Contraluz</h3>
+          <p>A silhueta contra o mar, quase sem detalhes, só o movimento.</p>
+        </div>
+        <p class="v3-end">Clique em uma foto para ampliar.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Foto ampliada">
+    <button class="lightbox-close" id="lightbox-close" aria-label="Fechar">×</button>
+    <img id="lightbox-img" alt="">
+  </div>
+
+  <script>
+    function show(id, el) {
+      document.querySelectorAll('.variant').forEach(v => v.classList.remove('active'))
+      document.querySelector('.' + id).classList.add('active')
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'))
+      el.classList.add('active')
+    }
+
+    // Lightbox compartilhado
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lightbox-img');
+    function openLb(src, alt) { lbImg.src = src; lbImg.alt = alt || ''; lb.classList.add('open'); }
+    function closeLb() { lb.classList.remove('open'); }
+    lb.addEventListener('click', closeLb);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLb(); });
+
+    document.querySelectorAll('.v1-mosaic figure').forEach(f => {
+      f.addEventListener('click', () => openLb(f.dataset.full, f.querySelector('img').alt));
+      f.addEventListener('keydown', e => { if (e.key === 'Enter') openLb(f.dataset.full, f.querySelector('img').alt); });
+    });
+
+    // V2: vitrine
+    (function () {
+      const hero = document.getElementById('v2-hero');
+      const imgs = [...hero.querySelectorAll('img')];
+      const thumbs = [...document.querySelectorAll('#v2-strip button')];
+      const titles = ['Amanhecer na praia', 'Descida pela parede', 'Quebra de fim de tarde', 'Contraluz'];
+      let i = 0;
+      function go(n) {
+        i = (n + imgs.length) % imgs.length;
+        imgs.forEach((im, k) => im.classList.toggle('is-on', k === i));
+        thumbs.forEach((t, k) => t.classList.toggle('is-on', k === i));
+        document.getElementById('v2-title').textContent = titles[i] || '';
+        document.getElementById('v2-count').textContent = (i + 1) + ' de ' + imgs.length;
+      }
+      document.getElementById('v2-prev').onclick = () => go(i - 1);
+      document.getElementById('v2-next').onclick = () => go(i + 1);
+      thumbs.forEach((t, k) => t.addEventListener('click', () => go(k)));
+      hero.addEventListener('click', e => { if (!e.target.closest('button')) openLb(imgs[i].src, imgs[i].alt); });
+    })();
+
+    // V3: troca a foto conforme o item de texto fica em foco
+    (function () {
+      const items = [...document.querySelectorAll('#v3-list .v3-item')];
+      const img = document.getElementById('v3-img');
+      function activate(el) {
+        items.forEach(x => x.classList.toggle('is-on', x === el));
+        img.style.opacity = 0;
+        setTimeout(() => { img.src = el.dataset.src; img.alt = el.dataset.alt; img.style.opacity = 1; }, 180);
+      }
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(entries => {
+          entries.forEach(en => { if (en.isIntersecting && en.intersectionRatio >= 0.55) activate(en.target); });
+        }, { root: document.getElementById('v3-list').parentElement.parentElement, threshold: [0.55] });
+        items.forEach(x => io.observe(x));
+      }
+      items.forEach(x => {
+        x.addEventListener('click', () => openLb(img.src, img.alt));
+        x.addEventListener('keydown', e => { if (e.key === 'Enter') openLb(img.src, img.alt); });
+        x.addEventListener('mouseenter', () => activate(x));
+        x.addEventListener('focus', () => activate(x));
+      });
+    })();
+  </script>
+</body>
+</html>

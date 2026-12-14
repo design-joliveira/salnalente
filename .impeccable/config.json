@@ -1,0 +1,32 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "buried-raster",
+        "value": "*",
+        "files": [
+          "experiments/2026-12-14-desktop-fotos.html"
+        ],
+        "createdAt": "2026-12-14T15:27:59.329Z",
+        "reason": "Falso positivo: slides do carrossel da variante 2 e do stage da variante 3 ficam em opacity 0 até ficarem ativos; a foto ativa aparece com opacity 1."
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "sessoes.html"
+        ],
+        "createdAt": "2026-12-14T15:34:55.383Z",
+        "reason": "Falso positivo: a imagem do lightbox começa sem src e recebe a foto só ao abrir; é o mesmo padrão da home."
+      },
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-14T15:40:19.489Z",
+        "reason": "user confirmed: manter Inter como tipografia do site"
+      }
+    ]
+  }
+}
