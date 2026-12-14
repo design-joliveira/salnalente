@@ -16,8 +16,8 @@
 
       <nav class="nav-desktop" aria-label="Principal">
         <a href="index.html">home</a>
-        <a href="sessoes.html">sessões</a>
         <a href="galeria.html" aria-current="page">galeria</a>
+        <a href="sessoes.html">sessões</a>
         <a href="sobre.html">sobre</a>
         <a href="contato.html">contato</a>
       </nav>
@@ -38,8 +38,8 @@
 
     <nav class="nav-mobile" id="navMobile" aria-label="Menu mobile" hidden>
       <a href="index.html">home</a>
-      <a href="sessoes.html">sessões</a>
       <a href="galeria.html" aria-current="page">galeria</a>
+      <a href="sessoes.html">sessões</a>
       <a href="sobre.html">sobre</a>
       <a href="contato.html">contato</a>
     </nav>
@@ -48,13 +48,13 @@
   <section class="sessions">
     <div class="wrap">
       <h2 class="section-title">Galeria</h2>
-      <p class="section-body">Todas as imagens da galeria estão disponíveis para aquisição, e também podem se transformar em quadros em diversos formatos e acabamentos.</p>
+      <p class="section-body">Todas as imagens podem se transformar em quadros e estão disponíveis em diversos formatos e acabamentos.</p>
     </div>
   </section>
 
   <section class="gallery-block">
-    <div class="wrap">
-      <div class="gallery gallery--masonry" data-gallery data-src="galeria"></div>
+    <div class="wrap wrap--wide">
+      <div class="gallery gallery--masonry gallery--mosaic" data-gallery data-src="galeria"></div>
     </div>
   </section>
 
@@ -179,7 +179,7 @@
 
     Promise.all(
       sources.map((src) =>
-        fetch(`${src}/fotos.json`)
+        fetch(`${src}/fotos.json`, { cache: 'no-store' })
           .then((r) => {
             if (!r.ok) throw new Error('missing');
             return r.json();

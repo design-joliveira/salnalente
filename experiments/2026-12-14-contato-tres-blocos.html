@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contato: três blocos — Experimento</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --ink: #1a1a1a;
+      --salt: #5d7079;
+      --accent: #e85a4f;
+      --line: rgba(0,0,0,0.08);
+      --wa: #25d366;
+      --wa-hover: #1ebe5d;
+    }
+    body { font-family: 'Inter', system-ui, sans-serif; background: #f7f7f7; min-height: 100vh; display: flex; flex-direction: column; color: var(--ink); }
+
+    /* toolbar (shared) */
+    .toolbar { background: #1a1a1a; padding: 12px 20px; display: flex; align-items: center; gap: 8px; flex-shrink: 0; flex-wrap: wrap; }
+    .toolbar span { color: #888; font-size: 13px; margin-right: 8px; }
+    .tab { padding: 9px 16px; border-radius: 6px; border: 1px solid #444; background: transparent; color: #ccc; font-size: 13px; cursor: pointer; transition: all 0.15s; font-family: inherit; }
+    .tab:hover { border-color: #888; color: white; }
+    .tab.active { background: white; color: #1a1a1a; border-color: white; font-weight: 500; }
+    .hint { margin-left: auto; color: #b0b0b0; font-size: 12px; }
+    .variant { display: none; flex: 1; overflow: auto; background: #fff; }
+    .variant.active { display: block; }
+
+    .hypothesis { font-family: 'Caveat', cursive; font-size: 22px; color: var(--salt); text-align: center; padding: 18px 24px 4px; }
+    .hypothesis small { display: block; font-family: 'Inter', sans-serif; font-size: 12px; color: #6b6b6b; margin-top: 2px; }
+
+    /* conteúdo compartilhado */
+    .blk-title { font-size: 15px; font-weight: 700; color: var(--ink); margin-bottom: 8px; }
+    .blk-text { font-size: 14.5px; line-height: 1.6; color: var(--salt); }
+    .blk-list { list-style: none; margin-top: 10px; display: grid; gap: 6px; }
+    .blk-list li { font-size: 14px; line-height: 1.5; color: var(--salt); padding-left: 16px; position: relative; }
+    .blk-list li::before { content: ''; position: absolute; left: 0; top: 0.6em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+    .cta-row { display: flex; justify-content: center; padding: 8px 24px 40px; }
+    .btn-wa { display: inline-flex; align-items: center; gap: 8px; background: var(--wa); color: #fff; font-weight: 600; font-size: 15px; padding: 14px 22px; border-radius: 8px; text-decoration: none; min-height: 48px; box-shadow: 0 1px 2px rgba(0,0,0,0.08), 0 4px 10px -4px rgba(0,0,0,0.18); transition: background 0.2s; }
+    .btn-wa:hover { background: var(--wa-hover); }
+    .btn-wa:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .btn-wa svg { width: 18px; height: 18px; fill: currentColor; }
+
+    /* ── V1: três cards com topo de linha ── */
+    .v1-wrap { padding: 28px 24px 0; max-width: 1080px; margin: 0 auto; }
+    .v1-title { font-family: 'Caveat', cursive; font-weight: 500; font-size: 34px; color: var(--salt); text-align: center; margin-bottom: 24px; }
+    .v1-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+    .v1-card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 26px 24px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+    @media (min-width: 900px) { .v1-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    /* ── V2: colunas editoriais com divisórias ── */
+    .v2-wrap { padding: 32px 24px 0; max-width: 1120px; margin: 0 auto; }
+    .v2-title { font-family: 'Caveat', cursive; font-weight: 500; font-size: 34px; color: var(--salt); text-align: center; margin-bottom: 28px; }
+    .v2-grid { display: grid; grid-template-columns: 1fr; }
+    .v2-col { padding: 8px 0 24px; border-top: 1px solid var(--line); }
+    .v2-col + .v2-col { margin-top: 8px; }
+    .v2-num { font-size: 12px; color: #b8443a; font-weight: 600; font-variant-numeric: tabular-nums; margin-bottom: 6px; display: block; }
+    @media (min-width: 900px) {
+      .v2-grid { grid-template-columns: repeat(3, 1fr); }
+      .v2-col { border-top: 0; border-left: 1px solid var(--line); padding: 8px 32px 8px; }
+      .v2-col:first-child { border-left: 0; padding-left: 0; }
+      .v2-col:last-child { padding-right: 0; }
+      .v2-col + .v2-col { margin-top: 0; }
+    }
+
+    /* ── V3: linhas com rótulo à esquerda ── */
+    .v3-wrap { padding: 32px 24px 0; max-width: 900px; margin: 0 auto; }
+    .v3-title { font-family: 'Caveat', cursive; font-weight: 500; font-size: 34px; color: var(--salt); text-align: center; margin-bottom: 24px; }
+    .v3-row { display: grid; grid-template-columns: 1fr; gap: 10px; padding: 22px 0; border-top: 1px solid var(--line); }
+    .v3-row:last-child { border-bottom: 1px solid var(--line); }
+    @media (min-width: 900px) {
+      .v3-row { grid-template-columns: 220px 1fr; gap: 40px; align-items: start; }
+      .v3-row .blk-title { margin: 0; padding-top: 2px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <span>Variantes</span>
+    <button class="tab active" onclick="show('v1', this)">1 — Três cards</button>
+    <button class="tab" onclick="show('v2', this)">2 — Colunas editoriais</button>
+    <button class="tab" onclick="show('v3', this)">3 — Linhas com rótulo</button>
+    <span class="hint">desktop · mobile: resize a janela</span>
+  </div>
+
+  <!-- V1 -->
+  <section class="variant v1 active">
+    <p class="hypothesis">Três cards com topo em destaque
+      <small>Hipótese: cada tipo de trabalho ganha uma caixa própria e o visitante escaneia rapidamente.</small></p>
+    <div class="v1-wrap">
+      <h2 class="v1-title">Fala comigo</h2>
+      <div class="v1-grid">
+        <article class="v1-card">
+          <h3 class="blk-title">Impressões e Quadros</h3>
+          <p class="blk-text">Quer uma foto pra iluminar a casa ou pra dar um presente único? Trabalho com diversos formatos, sendo os mais comuns:</p>
+          <ul class="blk-list">
+            <li>Somente a impressão em papel fine art Hahnemüle Photo Rag</li>
+            <li>Quadro com vidro e moldura, impressão em papel fine art, moldura de madeira, vidro e passe-partout</li>
+            <li>Canvas com moldura, tela esticada em chassi de madeira</li>
+          </ul>
+        </article>
+        <article class="v1-card">
+          <h3 class="blk-title">Ensaios</h3>
+          <p class="blk-text">O mar é o meu estúdio, então se você tem vontade de fotografar na praia ou no mar, vamos conversar. Já fiz ensaio de surf, de moda praia, família, gestante. Mas se você tem alguma outra ideia, eu quero muito ouvir!</p>
+        </article>
+        <article class="v1-card">
+          <h3 class="blk-title">Sessões</h3>
+          <p class="blk-text">Vai fazer um surf sozinho ou com os amigos e tem dúvidas, me manda uma mensagem que a gente conversa. Aquela onda perfeita não vai ficar só na memória, pode ficar também registrada em belas fotos.</p>
+        </article>
+      </div>
+    </div>
+    <div class="cta-row" style="padding-top:32px">
+      <a class="btn-wa" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>Fala comigo</a>
+    </div>
+  </section>
+
+  <!-- V2 -->
+  <section class="variant v2">
+    <p class="hypothesis">Colunas editoriais separadas por linhas finas
+      <small>Hipótese: a leitura fica mais calma e parece um texto de revista, sem caixas.</small></p>
+    <div class="v2-wrap">
+      <h2 class="v2-title">Fala comigo</h2>
+      <div class="v2-grid">
+        <article class="v2-col">
+          <span class="v2-num">01</span>
+          <h3 class="blk-title">Impressões e Quadros</h3>
+          <p class="blk-text">Quer uma foto pra iluminar a casa ou pra dar um presente único? Trabalho com diversos formatos, sendo os mais comuns:</p>
+          <ul class="blk-list">
+            <li>Somente a impressão em papel fine art Hahnemüle Photo Rag</li>
+            <li>Quadro com vidro e moldura, impressão em papel fine art, moldura de madeira, vidro e passe-partout</li>
+            <li>Canvas com moldura, tela esticada em chassi de madeira</li>
+          </ul>
+        </article>
+        <article class="v2-col">
+          <span class="v2-num">02</span>
+          <h3 class="blk-title">Ensaios</h3>
+          <p class="blk-text">O mar é o meu estúdio, então se você tem vontade de fotografar na praia ou no mar, vamos conversar. Já fiz ensaio de surf, de moda praia, família, gestante. Mas se você tem alguma outra ideia, eu quero muito ouvir!</p>
+        </article>
+        <article class="v2-col">
+          <span class="v2-num">03</span>
+          <h3 class="blk-title">Sessões</h3>
+          <p class="blk-text">Vai fazer um surf sozinho ou com os amigos e tem dúvidas, me manda uma mensagem que a gente conversa. Aquela onda perfeita não vai ficar só na memória, pode ficar também registrada em belas fotos.</p>
+        </article>
+      </div>
+    </div>
+    <div class="cta-row" style="padding-top:32px">
+      <a class="btn-wa" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>Fala comigo</a>
+    </div>
+  </section>
+
+  <!-- V3 -->
+  <section class="variant v3">
+    <p class="hypothesis">Linhas empilhadas, com o título à esquerda no desktop
+      <small>Hipótese: funciona como um índice de serviços, fácil de escanear e natural no mobile.</small></p>
+    <div class="v3-wrap">
+      <h2 class="v3-title">Fala comigo</h2>
+      <div class="v3-row">
+        <h3 class="blk-title">Impressões e Quadros</h3>
+        <div>
+          <p class="blk-text">Quer uma foto pra iluminar a casa ou pra dar um presente único? Trabalho com diversos formatos, sendo os mais comuns:</p>
+          <ul class="blk-list">
+            <li>Somente a impressão em papel fine art Hahnemüle Photo Rag</li>
+            <li>Quadro com vidro e moldura, impressão em papel fine art, moldura de madeira, vidro e passe-partout</li>
+            <li>Canvas com moldura, tela esticada em chassi de madeira</li>
+          </ul>
+        </div>
+      </div>
+      <div class="v3-row">
+        <h3 class="blk-title">Ensaios</h3>
+        <p class="blk-text">O mar é o meu estúdio, então se você tem vontade de fotografar na praia ou no mar, vamos conversar. Já fiz ensaio de surf, de moda praia, família, gestante. Mas se você tem alguma outra ideia, eu quero muito ouvir!</p>
+      </div>
+      <div class="v3-row">
+        <h3 class="blk-title">Sessões</h3>
+        <p class="blk-text">Vai fazer um surf sozinho ou com os amigos e tem dúvidas, me manda uma mensagem que a gente conversa. Aquela onda perfeita não vai ficar só na memória, pode ficar também registrada em belas fotos.</p>
+      </div>
+    </div>
+    <div class="cta-row" style="padding-top:32px">
+      <a class="btn-wa" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>Fala comigo</a>
+    </div>
+  </section>
+
+  <script>
+    function show(id, el) {
+      document.querySelectorAll('.variant').forEach(v => v.classList.remove('active'));
+      document.querySelector('.' + id).classList.add('active');
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+    }
+  </script>
+</body>
+</html>
