@@ -54,7 +54,7 @@
 
   <section class="gallery-block">
     <div class="wrap wrap--wide">
-      <div class="gallery gallery--masonry gallery--mosaic" data-gallery data-src="galeria"></div>
+      <div class="gallery" data-gallery data-src="galeria"></div>
     </div>
   </section>
 
@@ -79,9 +79,10 @@
     <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Fechar">
       &times;
     </button>
-    <img id="lightboxImg" src="" alt="" />
+    <img id="lightboxImg" alt="" />
   </div>
 
+  <script src="gallery-cols.js?v=1"></script>
   <script>
     const INSTAGRAM = 'https://instagram.com/sal.na.lente';
 
@@ -155,14 +156,18 @@
     });
 
     function fillGallery(el, files, basePath) {
-      files.forEach((file) => {
+      const photos = files.map((file) => {
         const src = `${basePath}/fotos/${file}`;
         const item = document.createElement('div');
         item.className = 'photo';
         item.setAttribute('role', 'button');
         item.setAttribute('tabindex', '0');
         item.setAttribute('aria-label', 'Ampliar foto');
-        item.innerHTML = `<img src="${src}" alt="" draggable="false" loading="lazy" />`;
+        const img = document.createElement('img');
+        img.alt = '';
+        img.draggable = false;
+        img.src = src;
+        item.appendChild(img);
         item.addEventListener('click', () => openLightbox(src));
         item.addEventListener('keydown', (e) => {
           if (e.key === 'Enter' || e.key === ' ') {
@@ -170,8 +175,9 @@
             openLightbox(src);
           }
         });
-        el.appendChild(item);
+        return { el: item, img };
       });
+      createColumnGallery(el, photos);
     }
 
     const galleries = document.querySelectorAll('[data-gallery]');

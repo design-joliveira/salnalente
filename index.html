@@ -48,19 +48,19 @@
   <section class="sessions">
     <div class="wrap">
       <h2 class="section-title">Retratos de alma salgada</h2>
-      <p class="section-body">Contando histórias da vida que acontece lá fora</p>
+      <p class="section-body">Contando histórias da vida que acontece lá fora.<br />O mar me encanta e também me ajuda a contar histórias.</p>
     </div>
   </section>
 
   <section class="gallery-section gallery-section--home">
     <div class="wrap">
-      <div class="gallery gallery--home" id="gallery"></div>
+      <div class="gallery" id="gallery"></div>
     </div>
   </section>
 
   <section class="sessions">
     <div class="wrap">
-      <p class="section-body section-body--after-gallery">O mar me encanta, e também as histórias que ele nos conta</p>
+      <p class="section-body section-body--after-gallery">&nbsp;</p>
     </div>
   </section>
 
@@ -95,9 +95,10 @@
     <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Fechar">
       &times;
     </button>
-    <img id="lightboxImg" src="" alt="" />
+    <img id="lightboxImg" alt="" />
   </div>
 
+  <script src="gallery-cols.js?v=1"></script>
   <script>
     const FOTOS_PAGE = 'home';
     const INSTAGRAM = 'https://instagram.com/sal.na.lente';
@@ -185,14 +186,18 @@
         if (!Array.isArray(files) || files.length === 0) return;
         const first = 'home_DSC0146.jpg';
         const ordered = [first, ...files.filter((f) => f !== first)];
-        ordered.forEach((file) => {
+        const photos = ordered.map((file) => {
           const src = `${FOTOS_PAGE}/fotos/${file}`;
           const item = document.createElement('div');
           item.className = 'photo';
           item.setAttribute('role', 'button');
           item.setAttribute('tabindex', '0');
           item.setAttribute('aria-label', 'Ampliar foto');
-          item.innerHTML = `<img src="${src}" alt="" draggable="false" loading="lazy" />`;
+          const img = document.createElement('img');
+          img.alt = '';
+          img.draggable = false;
+          img.src = src;
+          item.appendChild(img);
           item.addEventListener('click', () => openLightbox(src));
           item.addEventListener('keydown', (e) => {
             if (e.key === 'Enter' || e.key === ' ') {
@@ -200,8 +205,9 @@
               openLightbox(src);
             }
           });
-          gallery.appendChild(item);
+          return { el: item, img };
         });
+        createColumnGallery(gallery, photos);
       })
       .catch(() => {});
 
