@@ -47,15 +47,15 @@
 
   <section class="sessions">
     <div class="wrap">
-      <p class="section-label">Sessões</p>
-      <h2 class="section-title">Individuais ou em grupos de até 4 pessoas</h2>
-      <p class="section-body">Você escolhe: fotos, vídeos ou o combo.<br />Da resenha na areia até a última onda</p>
+      <p class="section-label">Sessões exclusivas</p>
+      <h2 class="section-title">Surf, família, gestante, casal, treino, o que mais?</h2>
+      <p class="section-body">O mar é um estúdio a céu aberto, se você tem vontade de eternizar momentos na praia ou no mar, vamos conversar</p>
     </div>
   </section>
 
   <section class="gallery-section">
     <div class="wrap wrap--wide">
-      <div class="gallery gallery--mosaic" id="gallery"></div>
+      <div class="gallery" id="gallery"></div>
     </div>
   </section>
 
@@ -67,22 +67,22 @@
         <div class="flow-item">
           <div class="n">01</div>
           <div>
-            <h3>Agende</h3>
-            <p>Combinamos pico, horário e se é foto, vídeo ou combo.</p>
+            <h3>Agende sua sessão</h3>
+            <p>Conversamos sobre o que você quer, combinamos a praia, o horário, e você define se quer foto, vídeo ou o combo</p>
           </div>
         </div>
         <div class="flow-item">
           <div class="n">02</div>
           <div>
-            <h3>Surfe</h3>
-            <p>Você só precisa surfar que eu garanto o resto!</p>
+            <h3>Mergulhe e viva o momento</h3>
+            <p>Seu trabalho é aproveitar e curtir o momento, o meu é eternizar isso em fotos e vídeos incríveis</p>
           </div>
         </div>
         <div class="flow-item">
           <div class="n">03</div>
           <div>
-            <h3>Receba</h3>
-            <p>Link personalizado para download das mídias já editadas</p>
+            <h3>Receba e aproveite</h3>
+            <p>Em até 24 horas eu te mando uma prévia pra não ter ninguém ansioso, e depois te envio um link personalizado para fazer o download do seu material todo tratado</p>
           </div>
         </div>
       </div>
@@ -93,8 +93,8 @@
     <div class="wrap">
       <p class="section-label">Onde fotografo</p>
       <h2 class="section-title">No Rio, em geral na Zona Oeste</h2>
-      <p class="beaches-list">Barra da Tijuca · São Conrado · Reserva · Recreio · Prainha · Grumari</p>
-      <p class="beaches-note">Quer sessão em outro pico? Me manda um WhatsApp e a gente combina.</p>
+      <p class="beaches-list">Surf: Barra da Tijuca · São Conrado · Reserva · Recreio · Prainha · Grumari</p>
+      <p class="beaches-note">Quer fotos em alguma outra praia? Me manda um WhatsApp que a gente combina</p>
     </div>
   </section>
 
@@ -132,6 +132,7 @@
     <img id="lightboxImg" alt="" />
   </div>
 
+  <script src="gallery-cols.js?v=1"></script>
   <script>
     const FOTOS_PAGE = 'sessoes';
     const INSTAGRAM = 'https://instagram.com/sal.na.lente';
@@ -215,14 +216,18 @@
       })
       .then((files) => {
         if (!Array.isArray(files) || files.length === 0) return;
-        files.forEach((file) => {
+        const photos = files.map((file) => {
+          const src = `${FOTOS_PAGE}/fotos/${file}`;
           const item = document.createElement('div');
           item.className = 'photo';
-          item.innerHTML = `<img src="${FOTOS_PAGE}/fotos/${file}" alt="" draggable="false" loading="lazy" />`;
           item.setAttribute('role', 'button');
           item.setAttribute('tabindex', '0');
           item.setAttribute('aria-label', 'Ampliar foto');
-          const src = `${FOTOS_PAGE}/fotos/${file}`;
+          const img = document.createElement('img');
+          img.alt = '';
+          img.draggable = false;
+          img.src = src;
+          item.appendChild(img);
           item.addEventListener('click', () => openLightbox(src));
           item.addEventListener('keydown', (e) => {
             if (e.key === 'Enter' || e.key === ' ') {
@@ -230,8 +235,9 @@
               openLightbox(src);
             }
           });
-          gallery.appendChild(item);
+          return { el: item, img };
         });
+        createColumnGallery(gallery, photos);
       })
       .catch(() => {});
 

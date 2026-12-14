@@ -26,6 +26,24 @@
         "value": "inter",
         "createdAt": "2026-12-14T15:40:19.489Z",
         "reason": "user confirmed: manter Inter como tipografia do site"
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-14T19:53:49.719Z",
+        "reason": "lightboxImg começa sem src e recebe a foto ao abrir o lightbox"
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "galeria.html"
+        ],
+        "createdAt": "2026-12-14T20:02:34.429Z",
+        "reason": "lightboxImg começa sem src e recebe a foto ao abrir o lightbox"
       }
     ]
   }

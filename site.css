@@ -437,7 +437,7 @@ header.top .wrap-header {
   gap: 24px;
 }
 
-.gallery--home {
+.gallery--cols {
   gap: 16px;
 }
 
@@ -448,24 +448,53 @@ header.top .wrap-header {
     max-width: 1200px;
   }
 
-  .gallery--home,
   .gallery.gallery--mosaic {
     display: block;
     column-count: 3;
     column-gap: 14px;
   }
 
-  .gallery--home .photo,
   .gallery.gallery--mosaic .photo {
     break-inside: avoid;
     margin-bottom: 14px;
     border-radius: 4px;
   }
 
-  .gallery--home .photo img,
   .gallery.gallery--mosaic .photo img {
     transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
   }
+}
+
+/* Home: colunas com alturas equalizadas (layout calculado no JS a partir da proporção de cada foto) */
+.gallery--cols {
+  display: block;
+  gap: 0;
+}
+
+.gallery--cols .gallery-cols {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.gallery--cols .gallery-col {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.gallery--cols .photo {
+  margin: 0;
+  border-radius: 4px;
+}
+
+.gallery--cols .photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (min-width: 600px) {
