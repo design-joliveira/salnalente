@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Página para clientes — Experimento</title>
+  <link rel="stylesheet" href="../site.css" />
+  <style>
+    /* ---------- chrome do experimento (não faz parte da página) ---------- */
+    body { background: #ececec; }
+    .toolbar { background: #1a1a1a; padding: 12px 20px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; position: sticky; top: 0; z-index: 10; }
+    .toolbar span { color: #888; font-size: 13px; margin-right: 8px; }
+    .tab { padding: 6px 14px; border-radius: 6px; border: 1px solid #444; background: transparent; color: #ccc; font: 13px Inter, sans-serif; cursor: pointer; }
+    .tab:hover { border-color: #888; color: #fff; }
+    .tab.active { background: #fff; color: #1a1a1a; border-color: #fff; font-weight: 500; }
+    .hint { margin-left: auto; color: #777; font-size: 12px; }
+    .variant { display: none; padding: 28px 20px 64px; }
+    .variant.active { display: block; }
+    .hypothesis { font: 14px/1.5 Inter, sans-serif; color: #444; max-width: 720px; margin: 0 auto 20px; }
+    .label { font: 600 11px/1 Inter, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #777; margin: 0 0 10px; }
+    .frame-desktop-wrap { margin-bottom: 40px; }
+    .frame { container-type: inline-size; background: #fff; overflow: hidden; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .frame--mobile { width: 390px; margin: 0 auto; }
+    .frame-mobile-wrap { display: flex; flex-direction: column; align-items: center; }
+
+    /* ---------- página (idêntica em desktop e mobile via container query) ---------- */
+    .page { color: var(--ink); background: #fff; }
+    .ex-header { display: flex; align-items: center; justify-content: space-between; padding: 20px 32px; border-bottom: 1px solid var(--line); }
+    .ex-logo { display: inline-flex; line-height: 0; }
+    .ex-logo svg { width: 34px; height: 34px; display: block; }
+    .ex-nav { display: flex; gap: 28px; }
+    .ex-nav a { font: 500 14px/1 Inter, sans-serif; color: var(--ink); text-decoration: none; transition: color 0.2s; }
+    .ex-nav a:hover { color: var(--accent); }
+
+    .ex-main { display: grid; grid-template-columns: minmax(220px, 34%) 1fr; column-gap: 48px; padding: 56px 32px 96px; align-items: start; }
+    .ex-info { position: sticky; top: 32px; }
+    .ex-title { font-family: 'Caveat', cursive; font-weight: 500; font-size: 3rem; line-height: 1.1; color: var(--salt); margin-bottom: 16px; }
+    .ex-text { font-size: 15px; line-height: 1.6; color: var(--ink); max-width: 360px; }
+    .ex-photos { display: flex; flex-direction: column; gap: 14px; }
+    .ex-photo { margin: 0; }
+    .ex-photo img { width: 100%; height: auto; display: block; border-radius: 4px; }
+
+    /* variante 2: fotos alternam entre largura total e recuadas à direita */
+    .v2 .ex-photo--b { width: 74%; margin-left: auto; }
+    /* variante 3: retrato 4:5, corte uniforme e mais respiro */
+    .v3 .ex-photos { gap: 64px; }
+    .v3 .ex-photo img { aspect-ratio: 4 / 5; object-fit: cover; }
+
+    /* variante 1: texto alinhado à esquerda em desktop e mobile */
+    .v1 .ex-info, .v1 .ex-title, .v1 .ex-text { text-align: left; }
+    /* variante 1: sem divider entre o header e o corpo */
+    .v1 .ex-header { border-bottom: none; }
+    /* variante 1: links do header na cor do título; título menor; texto no mesmo tamanho dos links (14px) */
+    .v1 .ex-nav a { color: var(--salt); }
+    .v1 .ex-title { font-size: 2.2rem; }
+    .v1 .ex-text { font-size: 14px; }
+    @container (max-width: 640px) {
+      .v1 .ex-title { font-size: 2rem; }
+    }
+
+    /* variante 1: 3x o espaço acima do texto e da primeira foto (56px → 168px; mobile 32px → 96px) */
+    .v1 .ex-main { padding-top: 168px; }
+    @container (max-width: 640px) {
+      .v1 .ex-main { padding-top: 96px; }
+    }
+
+    /* mobile (quando o frame é estreito) */
+    @container (max-width: 640px) {
+      .ex-header { padding: 16px 20px; }
+      .ex-nav { gap: 20px; }
+      .ex-main { grid-template-columns: 1fr; row-gap: 28px; padding: 32px 20px 64px; }
+      .ex-info { position: static; }
+      .ex-title { font-size: 2.6rem; }
+      .ex-photos { gap: 16px; }
+      .v2 .ex-photo--b { width: 100%; margin-left: 0; }
+      .v3 .ex-photos { gap: 32px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <span>Variantes</span>
+    <button class="tab active" onclick="show('v1', this)">1 — Fiel à referência</button>
+    <button class="tab" onclick="show('v2', this)">2 — Fotos alternadas</button>
+    <button class="tab" onclick="show('v3', this)">3 — Vitrine 4:5</button>
+    <span class="hint">Página para clientes · desktop e mobile · sem link na navegação</span>
+  </div>
+
+  <section class="variant v1 active">
+    <p class="hypothesis">Mais fiel à referência: título e texto fixos à esquerda, fotos empilhadas em largura total à direita.</p>
+    <div class="frame-desktop-wrap">
+      <p class="label">Desktop</p>
+      <div class="frame" data-page="v1"></div>
+    </div>
+    <div class="frame-mobile-wrap">
+      <p class="label">Mobile · 390px</p>
+      <div class="frame frame--mobile" data-page="v1"></div>
+    </div>
+  </section>
+
+  <section class="variant v2">
+    <p class="hypothesis">Mesma estrutura, mas as fotos alternam entre largura total e recuadas à direita. Dá ritmo de leitura, menos cara de bloco.</p>
+    <div class="frame-desktop-wrap">
+      <p class="label">Desktop</p>
+      <div class="frame" data-page="v2"></div>
+    </div>
+    <div class="frame-mobile-wrap">
+      <p class="label">Mobile · 390px</p>
+      <div class="frame frame--mobile" data-page="v2"></div>
+    </div>
+  </section>
+
+  <section class="variant v3">
+    <p class="hypothesis">Fotos em retrato 4:5 com corte uniforme e mais espaço entre elas. Fica mais calmo e parecido com vitrine.</p>
+    <div class="frame-desktop-wrap">
+      <p class="label">Desktop</p>
+      <div class="frame" data-page="v3"></div>
+    </div>
+    <div class="frame-mobile-wrap">
+      <p class="label">Mobile · 390px</p>
+      <div class="frame frame--mobile" data-page="v3"></div>
+    </div>
+  </section>
+
+  <script>
+    const BASE = '../sessoes/fotos/';
+    const PHOTOS = [
+      '_DSC0177.jpg',
+      'Edited-3.jpg',
+      '_DSC0176.jpg',
+      '_DSC0218.jpg',
+      'DSC06479.jpg'
+    ];
+
+    // Marca: anel de pontos, em vermelho do site (--accent)
+    const LOGO = `<svg viewBox="0 0 40 40" aria-hidden="true">
+      <g fill="var(--accent)">
+        <circle cx="34" cy="20" r="2.4"/><circle cx="31.3" cy="28.2" r="1.6"/>
+        <circle cx="24.3" cy="33.3" r="2"/><circle cx="15.7" cy="33.3" r="1.2"/>
+        <circle cx="8.7" cy="28.2" r="2.6"/><circle cx="6" cy="20" r="1.8"/>
+        <circle cx="8.7" cy="11.8" r="2.2"/><circle cx="15.7" cy="6.7" r="1.4"/>
+        <circle cx="24.3" cy="6.7" r="2.5"/><circle cx="31.3" cy="11.8" r="1.7"/>
+      </g>
+    </svg>`;
+
+    // Rodapé igual ao do site
+    const FOOTER = `<footer class="site-foot">
+      <div class="wrap">
+        <a class="ig-link" href="https://instagram.com/sal.na.lente" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+          @sal.na.lente
+        </a>
+        <span>© 2026 Sal na lente. All rights reserved.</span>
+      </div>
+    </footer>`;
+
+    function page(v) {
+      const photos = PHOTOS.map((f, i) =>
+        `<figure class="ex-photo ex-photo--${i % 2 ? 'b' : 'a'}"><img src="${BASE}${f}" alt="" /></figure>`
+      ).join('');
+      return `<div class="page ${v}">
+        <header class="ex-header">
+          <a class="ex-logo" href="../index.html" aria-label="Sal na Lente — início">${LOGO}</a>
+          <nav class="ex-nav">
+            <a href="../index.html">Sal na lente</a>
+            <a href="../contato.html">Contato</a>
+          </nav>
+        </header>
+        <main class="ex-main">
+          <div class="ex-info">
+            <h1 class="ex-title">Seu ensaio no mar</h1>
+            <p class="ex-text">Fotos feitas com a luz e as ondas do Rio, do jeito que o mar acontece. Você escolhe o pico, o horário e o estilo, e eu cuido do resto.</p>
+          </div>
+          <div class="ex-photos">${photos}</div>
+        </main>
+        ${FOOTER}
+      </div>`;
+    }
+
+    document.querySelectorAll('[data-page]').forEach((el) => {
+      el.innerHTML = page(el.dataset.page);
+    });
+
+    function show(id, el) {
+      document.querySelectorAll('.variant').forEach((v) => v.classList.remove('active'));
+      document.querySelector('.variant.' + id).classList.add('active');
+      document.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
+      el.classList.add('active');
+    }
+  </script>
+</body>
+</html>
