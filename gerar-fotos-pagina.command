@@ -7,12 +7,12 @@
 
 cd "$(dirname "$0")"
 
-PAGES="home sessoes galeria sobre"
+PAGES="home sessoes galeria sobre ensaio"
 
 if [ -n "$1" ]; then
   PAGE="$1"
 else
-  echo "Qual página? (home / sessoes / galeria / sobre)"
+  echo "Qual página? (home / sessoes / galeria / sobre / ensaio)"
   read PAGE
 fi
 

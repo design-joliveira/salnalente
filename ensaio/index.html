@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Seu ensaio no mar — Sal na Lente</title>
+  <link rel="icon" href="/logo.png" />
+  <link rel="stylesheet" href="/site.css" />
+  <style>
+    .ex-page { background: #fff; min-height: 100vh; color: var(--ink); }
+
+    .ex-header { display: flex; align-items: center; justify-content: space-between; padding: 20px 32px; }
+    .ex-logo { display: inline-flex; line-height: 0; }
+    .ex-logo svg { width: 34px; height: 34px; display: block; }
+    .ex-nav { display: flex; gap: 28px; }
+    .ex-nav a { font: 500 14px/1 Inter, sans-serif; color: var(--salt); text-decoration: none; transition: color 0.2s; }
+    .ex-nav a:hover { color: var(--accent); }
+
+    .ex-main { display: grid; grid-template-columns: minmax(220px, 34%) 1fr; column-gap: 48px; padding: 168px 32px 96px; align-items: start; }
+    .ex-info { position: sticky; top: 32px; text-align: left; }
+    .ex-title { font-family: 'Caveat', cursive; font-weight: 500; font-size: 2.2rem; line-height: 1.1; color: var(--salt); margin-bottom: 16px; }
+    .ex-text { font-size: 14px; line-height: 1.6; color: var(--salt); max-width: 360px; }
+    .ex-text + .ex-text { margin-top: 16px; }
+    .ex-date { color: #c4453a; }
+    .ex-date strong { font-weight: 600; }
+    .ex-photos { display: flex; flex-direction: column; gap: 14px; }
+    .ex-photo { margin: 0; }
+    .ex-photo img { width: 100%; height: auto; display: block; border-radius: 4px; }
+
+    @media (max-width: 640px) {
+      .ex-header { padding: 16px 20px; }
+      .ex-nav { gap: 20px; }
+      .ex-main { grid-template-columns: 1fr; row-gap: 28px; padding: 96px 20px 64px; }
+      .ex-info { position: static; }
+      .ex-title { font-size: 2rem; }
+      .ex-photos { gap: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ex-page">
+    <header class="ex-header">
+      <a class="ex-logo" href="/" aria-label="Sal na Lente — início">
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+          <g fill="#e85a4f">
+            <circle cx="34" cy="20" r="2.4"/><circle cx="31.3" cy="28.2" r="1.6"/>
+            <circle cx="24.3" cy="33.3" r="2"/><circle cx="15.7" cy="33.3" r="1.2"/>
+            <circle cx="8.7" cy="28.2" r="2.6"/><circle cx="6" cy="20" r="1.8"/>
+            <circle cx="8.7" cy="11.8" r="2.2"/><circle cx="15.7" cy="6.7" r="1.4"/>
+            <circle cx="24.3" cy="6.7" r="2.5"/><circle cx="31.3" cy="11.8" r="1.7"/>
+          </g>
+        </svg>
+      </a>
+      <nav class="ex-nav">
+        <a href="/">Sal na lente</a>
+        <a href="/contato.html">Contato</a>
+      </nav>
+    </header>
+
+    <main class="ex-main">
+      <div class="ex-info">
+        <h1 class="ex-title">Entre o mar e a espera</h1>
+        <p class="ex-text ex-date"><strong>Bia e João</strong></p>
+        <p class="ex-text">O mar nunca para. Mesmo na calmaria, existe um movimento contínuo, ondas que chegam, se transformam e dão lugar às próximas.</p>
+        <p class="ex-text">Talvez a espera por uma nova vida tenha um pouco disso. Enquanto se imagina o encontro que está por vir, tantas outras transformações já acontecem.</p>
+        <p class="ex-text">E talvez a beleza esteja justamente nisso, esperar por um encontro que já começou a transformar tudo.</p>
+      </div>
+      <div class="ex-photos" id="photos"></div>
+    </main>
+
+    <footer class="site-foot">
+      <div class="wrap">
+        <a class="ig-link" href="https://instagram.com/sal.na.lente" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+          @sal.na.lente
+        </a>
+        <span>© 2026 Sal na lente. All rights reserved.</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // Fotos vêm de ensaio/fotos.json (gerado por gerar-fotos-pagina.command ensaio)
+    fetch('fotos.json', { cache: 'no-store' })
+      .then((r) => {
+        if (!r.ok) throw new Error('missing');
+        return r.json();
+      })
+      .then((files) => {
+        if (!Array.isArray(files)) return;
+        const box = document.getElementById('photos');
+        files.forEach((file) => {
+          const fig = document.createElement('figure');
+          fig.className = 'ex-photo';
+          const img = document.createElement('img');
+          img.alt = '';
+          img.src = `fotos/${file}`;
+          fig.appendChild(img);
+          box.appendChild(fig);
+        });
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>
